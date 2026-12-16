@@ -33,6 +33,35 @@
 
     <div id="bildirimCubugu" class="bildirim-cubugu gizli" role="status" aria-live="polite"></div>
 
+    <!-- KOLAY MOD: DEFTER GÖRÜNÜMÜ -->
+    <section id="defter" class="defter" aria-label="Kokteyl defteri">
+      <table class="defter-tablo">
+        <thead>
+          <tr><th class="d-urun">Ürün</th><th class="d-fiyat">Kg fiyatı</th><th class="d-miktar">Miktar (gr)</th><th class="d-tutar">Tutar</th></tr>
+        </thead>
+        <tbody id="defterGovde"></tbody>
+        <tfoot>
+          <tr><td>Toplam kilo</td><td colspan="3" id="defterToplamKg" class="d-toplam">0 g</td></tr>
+          <tr><td>Toplam tutar</td><td colspan="3" id="defterToplamTutar" class="d-toplam">0,00 TL</td></tr>
+          <tr class="d-kgfiyat-satir"><td>1 kg fiyatı</td><td colspan="3" id="defterKgFiyati" class="d-toplam">0,00 TL</td></tr>
+        </tfoot>
+      </table>
+      <datalist id="defterUrunListesi"></datalist>
+      <div class="defter-alt">
+        <label for="defterHedef">Hedef kg fiyatı</label>
+        <input type="text" id="defterHedef" inputmode="decimal" placeholder="Ör: 500">
+        <button type="button" id="defterOnerDugme" class="dugme dugme-ana">Öner</button>
+        <button type="button" id="defterTemizleDugme" class="dugme dugme-tehlike-acik">Temizle</button>
+      </div>
+      <div id="defterOneri" class="defter-oneri gizli">
+        <p id="defterOneriMesaj"></p>
+        <div class="defter-oneri-dugmeler">
+          <button type="button" id="defterOneriUygula" class="dugme dugme-onay">Uygula</button>
+          <button type="button" id="defterOneriVazgec" class="dugme dugme-ikincil">Vazgeç</button>
+        </div>
+      </div>
+    </section>
+
     <!-- SEKME 1: ANA EKRAN (KOKTEYL) -->
     <main id="sekme-kokteyl" class="sekme-icerik aktif">
       <div class="kokteyl-ust-araclar">

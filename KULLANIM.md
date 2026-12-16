@@ -3,7 +3,7 @@
 Bu program internete bağlanmadan karışık kuruyemiş kokteylinin kilosunu, tutarını ve kg fiyatını anında hesaplar.
 
 ## Kolay mod ve Ayrıntılı mod
-Program Kolay modda açılır: yalnız ürün, miktar, kg fiyatı, hedef fiyat ve altta toplam kilo, kg fiyatı, tutar görünür. Sağ üstteki **Ayrıntılı** düğmesi kilit, bütçe, kayıtlı kokteyller, fiş, ürün listesi ve ayarları açar; **Kolay** düğmesi geri döndürür. Seçtiğiniz mod hatırlanır. Kolay modda bir ürünün fiyatını satıra yazarsanız ve listede o ürünün fiyatı boşsa, fiyat listeye de kaydedilir.
+Program Kolay modda açılır. Ekranda defter gibi 7 sabit satır var: Ürün | Kg fiyatı | Miktar (gr) | Tutar. Ürün kutusuna dokununca kayıtlı ürünler listelenir, istenirse yeni ad yazılır. Yazılan ürün ve fiyatı kaydedilir, bir dahaki sefere fiyat kendiliğinden gelir. Satırlar dolunca altına yenisi açılır. Altta toplam kilo, toplam tutar ve 1 kg fiyatı görünür. Hedef kg fiyatı yazıp Öner'e basınca önerilen gramlar yeşil kutuda çıkar, Uygula ile yazılır. Sağ üstteki **Ayrıntılı** düğmesi kilit, bütçe, kayıtlı kokteyller, fiş ve ayarları açar. Seçilen mod hatırlanır.
 
 ## 1. Bilgisayarda ve Telefonda Açma
 - **Bilgisayarda:** `dagitim` klasöründeki **`kokteyl.html`** dosyasını masaüstüne kopyalayın. Çift tıkladığınızda tarayıcıda (Chrome veya Firefox) hemen açılır.

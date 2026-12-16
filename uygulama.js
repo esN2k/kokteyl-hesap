@@ -2840,6 +2840,305 @@
     });
   }
 
+  // =========================================================================
+  // KOLAY MOD: DEFTER (sabit satırlar, ürün | kg fiyatı | miktar | tutar)
+  // =========================================================================
+  var DEFTER_ANAHTAR = 'kokteyl.v1.defter';
+  var DEFTER_EN_AZ_SATIR = 7;
+  var DEFTER_EN_COK_SATIR = 20;
+  var defterOneriKglar = null;
+
+  function defterBosSatir() { return { ad: '', fiyatMetin: '', miktarMetin: '' }; }
+
+  function defterOku() {
+    var d = depoOku(DEFTER_ANAHTAR);
+    var satirlar = (d && d.satirlar && d.satirlar.length) ? d.satirlar : [];
+    var temiz = [];
+    for (var i = 0; i < satirlar.length && i < DEFTER_EN_COK_SATIR; i++) {
+      var s = satirlar[i] || {};
+      temiz.push({ ad: String(s.ad || ''), fiyatMetin: String(s.fiyatMetin || ''), miktarMetin: String(s.miktarMetin || '') });
+    }
+    while (temiz.length < DEFTER_EN_AZ_SATIR) temiz.push(defterBosSatir());
+    return temiz;
+  }
+
+  var defterSatirlar = null;
+
+  function defterSakla() { depoYaz(DEFTER_ANAHTAR, { satirlar: defterSatirlar }); }
+
+  function defterSatirHesap(s) {
+    var f = H.sayiOku(s.fiyatMetin);
+    var m = miktarOku(s.miktarMetin);
+    return {
+      fiyat: (isFinite(f) && f > 0) ? f : 0,
+      kg: m.gecerli ? m.kg : 0,
+      miktarGecerli: m.bos || m.gecerli,
+      anlasilan: m.gecerli ? m.anlasilan : ''
+    };
+  }
+
+  function defterUrunBul(ad) {
+    var a = trKucuk(String(ad || '').trim());
+    if (!a) return null;
+    for (var i = 0; i < durum.urunler.length; i++) {
+      if (trKucuk(durum.urunler[i].ad) === a) return durum.urunler[i];
+    }
+    return null;
+  }
+
+  function defterListeyiDoldur() {
+    var dl = document.getElementById('defterUrunListesi');
+    if (!dl) return;
+    dl.innerHTML = '';
+    var sirali = durum.urunler.slice().sort(function (x, y) {
+      return (y.kullanimSayisi || 0) - (x.kullanimSayisi || 0);
+    });
+    for (var i = 0; i < sirali.length; i++) {
+      var o = document.createElement('option');
+      o.value = sirali[i].ad;
+      dl.appendChild(o);
+    }
+  }
+
+  // Ürün adı ve fiyatı listeye kaydedilir: yeni ad eklenir, fiyat güncellenir
+  function defterUrunuKaydet(s) {
+    var ad = String(s.ad || '').trim();
+    if (!ad) return;
+    var f = H.sayiOku(s.fiyatMetin);
+    var fiyat = (isFinite(f) && f > 0) ? f : null;
+    var u = defterUrunBul(ad);
+    if (!u) {
+      durum.urunler.unshift({
+        id: kimlikUret('urun'), ad: ad, fiyat: fiyat, maliyet: null,
+        kokteyldeGoster: true, guncellemeTarihi: fiyat !== null ? new Date().toISOString() : null,
+        kullanimSayisi: 1
+      });
+    } else if (fiyat !== null && u.fiyat !== fiyat) {
+      u.fiyat = fiyat;
+      u.guncellemeTarihi = new Date().toISOString();
+    } else {
+      return;
+    }
+    urunleriSakla();
+    defterListeyiDoldur();
+  }
+
+  function defterOzetGuncelle() {
+    var kg = 0, tutar = 0, eksik = false;
+    for (var i = 0; i < defterSatirlar.length; i++) {
+      var h = defterSatirHesap(defterSatirlar[i]);
+      if (h.kg > 0) {
+        if (!(h.fiyat > 0)) eksik = true;
+        kg += h.kg; tutar += h.kg * h.fiyat;
+      }
+    }
+    document.getElementById('defterToplamKg').textContent = kg > 0 ? H.kgYaz(kg) : '0 g';
+    document.getElementById('defterToplamTutar').textContent = eksik ? 'Fiyat eksik' : H.tlYaz(tutar);
+    document.getElementById('defterKgFiyati').textContent = eksik ? 'Fiyat eksik' : H.tlYaz(kg > 0 ? tutar / kg : 0);
+  }
+
+  function defterOneriKapat() {
+    defterOneriKglar = null;
+    document.getElementById('defterOneri').classList.add('gizli');
+    var ipuclari = document.querySelectorAll('.d-oneri-ipucu');
+    for (var i = 0; i < ipuclari.length; i++) { ipuclari[i].textContent = ''; }
+  }
+
+  function defterCiz() {
+    var govde = document.getElementById('defterGovde');
+    if (!govde) return;
+    govde.innerHTML = '';
+    for (var i = 0; i < defterSatirlar.length; i++) {
+      (function (idx) {
+        var s = defterSatirlar[idx];
+        var tr = document.createElement('tr');
+
+        var tdAd = document.createElement('td');
+        var adGirdi = document.createElement('input');
+        adGirdi.type = 'text';
+        adGirdi.className = 'd-girdi d-ad';
+        adGirdi.setAttribute('list', 'defterUrunListesi');
+        adGirdi.setAttribute('aria-label', (idx + 1) + '. satır ürün');
+        adGirdi.autocomplete = 'off';
+        adGirdi.value = s.ad;
+        tdAd.appendChild(adGirdi);
+
+        var tdFiyat = document.createElement('td');
+        var fiyatGirdi = document.createElement('input');
+        fiyatGirdi.type = 'text';
+        fiyatGirdi.className = 'd-girdi d-sayi';
+        fiyatGirdi.setAttribute('inputmode', 'decimal');
+        fiyatGirdi.setAttribute('aria-label', (idx + 1) + '. satır kg fiyatı');
+        fiyatGirdi.value = s.fiyatMetin;
+        tdFiyat.appendChild(fiyatGirdi);
+
+        var tdMiktar = document.createElement('td');
+        var miktarGirdi = document.createElement('input');
+        miktarGirdi.type = 'text';
+        miktarGirdi.className = 'd-girdi d-sayi';
+        miktarGirdi.setAttribute('inputmode', 'decimal');
+        miktarGirdi.setAttribute('aria-label', (idx + 1) + '. satır miktar');
+        miktarGirdi.value = s.miktarMetin;
+        var ipucu = document.createElement('div');
+        ipucu.className = 'd-ipucu';
+        var oneriIpucu = document.createElement('div');
+        oneriIpucu.className = 'd-oneri-ipucu';
+        tdMiktar.appendChild(miktarGirdi);
+        tdMiktar.appendChild(ipucu);
+        tdMiktar.appendChild(oneriIpucu);
+
+        var tdTutar = document.createElement('td');
+        tdTutar.className = 'd-tutar-hucre';
+
+        function satirGuncelle() {
+          var h = defterSatirHesap(s);
+          ipucu.textContent = (s.miktarMetin && h.kg > 0 && !/^\s*\d+\s*(g|gr)?\s*$/i.test(s.miktarMetin) || (h.kg >= 1 && s.miktarMetin)) ? h.anlasilan.replace('= ', '') : '';
+          miktarGirdi.classList.toggle('hatali-girdi', !h.miktarGecerli);
+          tdTutar.textContent = (h.kg > 0 && h.fiyat > 0) ? H.tlYaz(h.kg * h.fiyat).replace(' TL', '') : '';
+          defterOzetGuncelle();
+        }
+
+        function sonSatirsaEkle() {
+          var son = defterSatirlar[defterSatirlar.length - 1];
+          if (idx === defterSatirlar.length - 1 && (son.ad || son.fiyatMetin || son.miktarMetin) &&
+              defterSatirlar.length < DEFTER_EN_COK_SATIR) {
+            defterSatirlar.push(defterBosSatir());
+            defterSakla();
+            defterCiz();
+            var adlar = document.querySelectorAll('#defterGovde .d-ad');
+            if (adlar[idx]) {
+              var alanlar = adlar[idx].parentNode.parentNode.querySelectorAll('input');
+              return alanlar;
+            }
+          }
+          return null;
+        }
+
+        adGirdi.addEventListener('input', function () {
+          defterOneriKapat();
+          s.ad = adGirdi.value;
+          var u = defterUrunBul(s.ad);
+          if (u && u.fiyat > 0 && !s.fiyatMetin) {
+            s.fiyatMetin = fiyatMetniYaz(u.fiyat);
+            fiyatGirdi.value = s.fiyatMetin;
+          }
+          defterSakla();
+          satirGuncelle();
+        });
+        adGirdi.addEventListener('change', function () {
+          var u = defterUrunBul(s.ad);
+          if (u) {
+            s.ad = u.ad; adGirdi.value = u.ad;
+            u.kullanimSayisi = (u.kullanimSayisi || 0) + 1;
+            if (u.fiyat > 0) { s.fiyatMetin = fiyatMetniYaz(u.fiyat); fiyatGirdi.value = s.fiyatMetin; }
+            urunleriSakla();
+          }
+          defterSakla();
+          satirGuncelle();
+          var yeniAlanlar = sonSatirsaEkle();
+          if (yeniAlanlar) { yeniAlanlar[1].focus(); }
+        });
+        fiyatGirdi.addEventListener('input', function () {
+          defterOneriKapat();
+          s.fiyatMetin = fiyatGirdi.value;
+          defterSakla();
+          satirGuncelle();
+        });
+        fiyatGirdi.addEventListener('change', function () { defterUrunuKaydet(s); });
+        miktarGirdi.addEventListener('input', function () {
+          defterOneriKapat();
+          s.miktarMetin = miktarGirdi.value;
+          defterSakla();
+          satirGuncelle();
+        });
+
+        // Enter: ürün -> fiyat -> miktar -> sonraki satırın ürünü
+        var sira = [adGirdi, fiyatGirdi, miktarGirdi];
+        for (var k = 0; k < sira.length; k++) {
+          (function (el, kIdx) {
+            el.addEventListener('keydown', function (e) {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              if (kIdx < 2) { sira[kIdx + 1].focus(); return; }
+              var yeni = sonSatirsaEkle();
+              if (yeni) { yeni[0].focus(); return; }
+              var tumAdlar = document.querySelectorAll('#defterGovde .d-ad');
+              if (tumAdlar[idx + 1]) tumAdlar[idx + 1].focus();
+            });
+          })(sira[k], k);
+        }
+        miktarGirdi.addEventListener('change', function () { sonSatirsaEkle(); });
+
+        tr.appendChild(tdAd); tr.appendChild(tdFiyat); tr.appendChild(tdMiktar); tr.appendChild(tdTutar);
+        govde.appendChild(tr);
+        satirGuncelle();
+      })(i);
+    }
+  }
+
+  function defterOner() {
+    defterOneriKapat();
+    var hedef = H.sayiOku(document.getElementById('defterHedef').value);
+    var idxler = [], satirlar = [];
+    for (var i = 0; i < defterSatirlar.length; i++) {
+      var h = defterSatirHesap(defterSatirlar[i]);
+      if (h.kg > 0) { idxler.push(i); satirlar.push({ ad: defterSatirlar[i].ad || ('Satır ' + (i + 1)), kg: h.kg, fiyat: h.fiyat || '' }); }
+    }
+    var kutu = document.getElementById('defterOneri');
+    var mesaj = document.getElementById('defterOneriMesaj');
+    var uygula = document.getElementById('defterOneriUygula');
+    kutu.classList.remove('gizli');
+    if (satirlar.length < 2) {
+      mesaj.textContent = 'Öneri için en az iki ürünün fiyatını ve miktarını yazın.';
+      uygula.classList.add('gizli');
+      return;
+    }
+    var adim = (Number(durum.ayarlar.tartiAdimiG) || 10) / 1000;
+    var sonuc = H.hedefFiyataGoreOner({ satirlar: satirlar, hedefKgFiyati: hedef, adimKg: adim });
+    mesaj.textContent = sonuc.tamam ? ('Önerilen gramlar yeşil kutularda. ' + sonuc.mesaj) : sonuc.mesaj;
+    if (!sonuc.tamam) { uygula.classList.add('gizli'); return; }
+    uygula.classList.remove('gizli');
+    defterOneriKglar = {};
+    var ipuclari = document.querySelectorAll('#defterGovde .d-oneri-ipucu');
+    for (var j = 0; j < idxler.length; j++) {
+      defterOneriKglar[idxler[j]] = sonuc.kglar[j];
+      if (ipuclari[idxler[j]]) ipuclari[idxler[j]].textContent = String(Math.round(sonuc.kglar[j] * 1000));
+    }
+  }
+
+  function defterOneriUygula() {
+    if (!defterOneriKglar) return;
+    for (var k in defterOneriKglar) {
+      if (Object.prototype.hasOwnProperty.call(defterOneriKglar, k)) {
+        defterSatirlar[Number(k)].miktarMetin = String(Math.round(defterOneriKglar[k] * 1000));
+      }
+    }
+    defterSakla();
+    defterOneriKapat();
+    defterCiz();
+  }
+
+  function defterKur() {
+    defterSatirlar = defterOku();
+    defterListeyiDoldur();
+    defterCiz();
+    document.getElementById('defterOnerDugme').addEventListener('click', defterOner);
+    document.getElementById('defterHedef').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); defterOner(); }
+    });
+    document.getElementById('defterOneriUygula').addEventListener('click', defterOneriUygula);
+    document.getElementById('defterOneriVazgec').addEventListener('click', defterOneriKapat);
+    document.getElementById('defterTemizleDugme').addEventListener('click', function () {
+      if (!window.confirm('Bütün satırlar temizlensin mi? Ürün listesi ve fiyatlar silinmez.')) return;
+      defterSatirlar = [];
+      while (defterSatirlar.length < DEFTER_EN_AZ_SATIR) defterSatirlar.push(defterBosSatir());
+      document.getElementById('defterHedef').value = '';
+      defterOneriKapat();
+      defterSakla();
+      defterCiz();
+    });
+  }
+
   // KOLAY / AYRINTILI MOD (seçim hatırlanır, varsayılan kolay)
   var MOD_ANAHTAR = 'kokteyl.v1.mod';
 
@@ -2862,6 +3161,7 @@
       dugme.setAttribute('aria-label', dugme.getAttribute('title'));
     }
     if (kolay) {
+      if (defterSatirlar) { defterListeyiDoldur(); defterCiz(); }
       sekmeDegistir('kokteyl');
       mobilAracSekmeDegistir('hedef');
       if (durum.patronAcik) patronGorunumuAyarla(false);
@@ -2901,6 +3201,7 @@
     olaylariBagla();
     patronGorunumuAyarla(false);
     kokteylSatirlariniCiz();
+    defterKur();
     modAyarla(modOku(), false);
     document.getElementById('modDugme').addEventListener('click', function () {
       modAyarla(document.body.classList.contains('kolay-mod') ? 'ayrintili' : 'kolay', true);

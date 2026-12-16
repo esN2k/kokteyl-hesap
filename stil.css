@@ -1450,3 +1450,55 @@ input.hatali-girdi {
   .kolay-mod .satirlar-baslik .sutun-urun,
   .kolay-mod .satirlar-baslik .sutun-islem { display: none; }
 }
+
+/* ===================== KOLAY MOD: DEFTER ===================== */
+.defter { display: none; }
+.kolay-mod .defter { display: block; padding: 10px 12px 24px; max-width: 760px; margin: 0 auto; }
+.kolay-mod #sekme-kokteyl,
+.kolay-mod #altOzetCubugu { display: none !important; }
+.kolay-mod .uygulama-kapsayici { padding-bottom: 0 !important; }
+body.kolay-mod { padding-bottom: 0 !important; }
+
+.defter-tablo { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border: 2px solid #374151; }
+.defter-tablo th { background: #E5E7EB; font-size: 15px; font-weight: 800; padding: 6px 4px; text-align: left; border: 1px solid #9CA3AF; }
+.defter-tablo th.d-urun { width: 40%; }
+.defter-tablo th.d-fiyat, .defter-tablo th.d-miktar { width: 19%; }
+.defter-tablo th.d-tutar { width: 22%; text-align: right; }
+.defter-tablo td { border: 1px solid #9CA3AF; padding: 0; vertical-align: middle; position: relative; }
+.defter-tablo .d-girdi { width: 100%; box-sizing: border-box; border: 0; border-radius: 0; min-height: 46px; padding: 4px 6px; font-size: 18px; background: transparent; }
+.defter-tablo .d-girdi:focus { outline: 3px solid #1b5e20; outline-offset: -3px; background: #F0FDF4; }
+.defter-tablo .d-sayi { text-align: right; }
+.defter-tablo .hatali-girdi { background: #FEE2E2; }
+.d-ipucu { position: absolute; left: 4px; bottom: 1px; font-size: 10px; color: #1b5e20; font-weight: 700; pointer-events: none; }
+.d-oneri-ipucu { font-size: 13px; color: #fff; background: #1b5e20; font-weight: 800; text-align: right; padding: 0 4px; }
+.d-oneri-ipucu:empty { display: none; }
+.d-tutar-hucre { text-align: right; font-weight: 800; font-size: 17px; padding: 0 6px !important; white-space: nowrap; }
+.defter-tablo tfoot td { background: #111827; color: #fff; font-size: 18px; font-weight: 700; padding: 6px 8px; border-color: #374151; }
+.defter-tablo tfoot .d-toplam { text-align: right; font-size: 22px; font-weight: 800; }
+.defter-tablo tfoot .d-kgfiyat-satir .d-toplam { color: #69f0ae; font-size: 26px; }
+.defter-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.defter-alt label { font-weight: 800; font-size: 17px; }
+.defter-alt input { width: 120px; min-height: 46px; font-size: 18px; padding: 4px 8px; border: 2px solid #6B7280; border-radius: 8px; }
+.defter-oneri { margin-top: 10px; padding: 10px; border: 2px solid #1b5e20; border-radius: 8px; background: #F0FDF4; }
+.defter-oneri p { margin: 0 0 8px; font-weight: 700; }
+.defter-oneri-dugmeler { display: flex; gap: 8px; }
+@media (max-width: 480px) {
+  .kolay-mod .defter { padding: 6px 4px 16px; }
+  .defter-tablo th { font-size: 12px; padding: 4px 3px; }
+  .defter-tablo th.d-urun { width: 37%; }
+  .defter-tablo th.d-fiyat { width: 20%; }
+  .defter-tablo th.d-miktar { width: 20%; }
+  .defter-tablo th.d-tutar { width: 23%; }
+  .defter-tablo .d-girdi { font-size: 16px; min-height: 42px; padding: 3px 4px; }
+  .d-tutar-hucre { font-size: 14px; padding: 0 3px !important; }
+  .defter-tablo tfoot td { font-size: 15px; padding: 5px 6px; }
+  .defter-tablo tfoot .d-toplam { font-size: 19px; }
+  .defter-tablo tfoot .d-kgfiyat-satir .d-toplam { font-size: 22px; }
+  .defter-alt label { font-size: 15px; }
+  .defter-alt input { width: 90px; }
+}
+@media (max-width: 480px) {
+  .defter-tablo .d-ad { font-size: 15px; }
+  .defter-alt input { width: 80px; }
+  .defter-alt .dugme { padding-left: 12px; padding-right: 12px; }
+}
