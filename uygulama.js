@@ -893,9 +893,15 @@
     var odenecek = adimTL > 0 ? H.tutarYuvarla(o.toplamTutar, adimTL, yon) : o.toplamTutar;
 
     document.getElementById('ozetToplamKg').textContent = o.toplamKg > 0 ? H.kgYaz(o.toplamKg) : '0 g';
-    document.getElementById('ozetKgFiyati').textContent = H.tlYaz(o.kgFiyati);
-    document.getElementById('ozetToplamTutar').textContent = H.tlYaz(o.toplamTutar);
-    document.getElementById('ozetOdenecekTutar').textContent = H.tlYaz(odenecek);
+    // Miktarı girilmiş ama fiyatı boş satır varsa yanlış (eksik) fiyat göstermeyelim
+    var fiyatEksik = false;
+    for (var fe = 0; fe < durum.satirlar.length; fe++) {
+      var fs = durum.satirlar[fe];
+      if (Number(fs.kg) > 0 && !(Number(fs.fiyat) > 0)) { fiyatEksik = true; break; }
+    }
+    document.getElementById('ozetKgFiyati').textContent = fiyatEksik ? 'Fiyat eksik' : H.tlYaz(o.kgFiyati);
+    document.getElementById('ozetToplamTutar').textContent = fiyatEksik ? 'Fiyat eksik' : H.tlYaz(o.toplamTutar);
+    document.getElementById('ozetOdenecekTutar').textContent = fiyatEksik ? 'Fiyat eksik' : H.tlYaz(odenecek);
 
     var odenecekEtiket = document.getElementById('ozetOdenecekEtiket');
     if (adimTL > 0) {
