@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kokteyl Hesaplayıcı</title>
+  <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+  <div id="depoUyari" class="ust-uyari gizli" role="alert">
+    Tarayıcı hafızası (localStorage) kullanılamıyor. Veriler sayfa kapatılınca silinebilir; işiniz bitince <strong>Ayarlar ve Yedek</strong> sekmesinden yedek indirin.
+  </div>
+
+  <div class="uygulama-kapsayici ekranda-goster">
+    <header class="ust-cubuk">
+      <div class="baslik-grubu">
+        <h1 id="dukkanBaslik" class="dukkan-baslik">Kokteyl Hesaplayıcı</h1>
+        <span class="alt-baslik">Kokteyl Hesaplayıcı</span>
+      </div>
+
+      <nav class="sekme-cubugu" aria-label="Ana bölümler">
+        <button type="button" class="sekme-dugme aktif" data-sekme="kokteyl">Kokteyl</button>
+        <button type="button" class="sekme-dugme" data-sekme="urunler">Ürünler<span id="eskiFiyatRozet" class="rozet-uyari gizli">!</span></button>
+        <button type="button" class="sekme-dugme" data-sekme="kayitlilar"><span class="masaustu-metin">Kayıtlılar</span><span class="mobil-metin">Kayıtlı</span><span id="kayitliSayiRozet" class="rozet-sayi">0</span></button>
+        <button type="button" class="sekme-dugme" data-sekme="ayarlar">Ayarlar<span class="masaustu-metin"> ve Yedek</span></button>
+      </nav>
+
+      <div class="patron-kose">
+        <button type="button" id="modDugme" class="mod-dugme">Ayrıntılı</button>
+        <button type="button" id="patronDugme" class="patron-dugme" aria-pressed="false" aria-label="Patron görünümü" title="Patron görünümü">&#9680;</button>
+      </div>
+    </header>
+
+    <div id="bildirimCubugu" class="bildirim-cubugu gizli" role="status" aria-live="polite"></div>
+
+    <!-- SEKME 1: ANA EKRAN (KOKTEYL) -->
+    <main id="sekme-kokteyl" class="sekme-icerik aktif">
+      <div class="kokteyl-ust-araclar">
+        <div class="islem-dugmeleri-satir">
+          <button type="button" id="satirEkleDugme" class="dugme dugme-ana"><span class="masaustu-metin">+ Ürün Satırı Ekle</span><span class="mobil-metin">+ Ekle</span></button>
+          <button type="button" id="kokteylKaydetDugme" class="dugme dugme-ikincil">Kaydet</button>
+          <button type="button" id="fisOnizleDugme" class="dugme dugme-ikincil">Yazdır</button>
+          <button type="button" id="kopyalaDugme" class="dugme dugme-ikincil">Kopyala</button>
+          <button type="button" id="yeniKokteylDugme" class="dugme dugme-tehlike-acik"><span class="masaustu-metin">Yeni Kokteyl</span><span class="mobil-metin">Yeni</span></button>
+        </div>
+        <label class="anahtar-etiket" for="ustUsteTartimSecim">
+          <input type="checkbox" id="ustUsteTartimSecim">
+          <span>Üst üste tartım<span class="masaustu-metin"> modu</span></span>
+        </label>
+      </div>
+
+      <div id="aktifKokteylEtiketKutu" class="aktif-kokteyl-bilgi gizli">
+        Açık karışım: <strong id="aktifKokteylAdi"></strong>
+      </div>
+
+      <div id="ustUsteBilgi" class="bilgi-kutusu gizli">
+        <strong>Üst üste tartım açık:</strong> Ürünleri aynı kaba ekledikçe tartının gösterdiği <em>toplam ağırlığı</em> yazın; ürün miktarı farktan hesaplanır.
+      </div>
+
+      <!-- KOKTEYL SATIRLARI -->
+      <div class="satirlar-sarici">
+        <div class="satirlar-baslik" id="satirlarBaslik">
+          <div class="sutun-urun">Ürün</div>
+          <div class="sutun-miktar" id="miktarSutunBaslik">Miktar (g veya kg)</div>
+          <div class="sutun-fiyat">Kg Fiyatı (TL)</div>
+          <div class="sutun-tutar">Tutar</div>
+          <div class="sutun-islem"><span class="ayrintili-metin">Kilit / Sınır / </span>Sil</div>
+        </div>
+        <div id="kokteylSatirlari" class="kokteyl-satirlari"></div>
+      </div>
+
+      <!-- ÖNERİ ÖNİZLEME KUTUSU (Hedef fiyat önerisi gelince açılır) -->
+      <section id="oneriKutu" class="oneri-kutu gizli" aria-live="polite">
+        <div class="oneri-baslik-satir">
+          <h2 id="oneriBaslik">Hedef Fiyat Önerisi</h2>
+          <div id="oneriDugmeler" class="oneri-dugmeler">
+            <button type="button" id="oneriUygulaDugme" class="dugme dugme-onay">Öneriyi Uygula</button>
+            <button type="button" id="oneriVazgecDugme" class="dugme dugme-ikincil">Vazgeç</button>
+          </div>
+        </div>
+        <p id="oneriMesaj" class="oneri-mesaj"></p>
+        <p id="oneriEkTavsiye" class="oneri-tavsiye gizli"></p>
+        <div id="oneriKarUyari" class="uyari-bandi gizli"></div>
+        <div id="oneriOzetSatir" class="oneri-ozet-satir gizli"></div>
+      </section>
+
+      <!-- HEDEF FİYAT, BÜTÇE VE KİLO DEĞİŞTİRME ARAÇLARI -->
+      <section class="hesap-araclari-panel" aria-label="Hedef fiyat, bütçe ve toplam kilo araçları">
+        <div class="mobil-arac-sekmeler" role="tablist" aria-label="Hesaplama araçları">
+          <button type="button" class="mobil-arac-sekme aktif" data-arac="hedef">Hedef Fiyat</button>
+          <button type="button" class="mobil-arac-sekme" data-arac="butce">Bütçe</button>
+          <button type="button" class="mobil-arac-sekme" data-arac="kilo">Toplam Kilo</button>
+        </div>
+
+        <div class="arac-kart aktif-arac" data-arac-panel="hedef">
+          <h2 class="arac-baslik">Hedef Kg Fiyatı</h2>
+          <div class="arac-form-satir">
+            <div class="alan-grup">
+              <label for="hedefFiyatGirdi">Hedef (TL/kg)</label>
+              <input type="text" id="hedefFiyatGirdi" inputmode="decimal" placeholder="Ör: 500">
+            </div>
+            <div class="alan-grup ayrintili-alan">
+              <label for="hedefToplamKgGirdi">Toplam kilo (isteğe bağlı)</label>
+              <input type="text" id="hedefToplamKgGirdi" inputmode="decimal" placeholder="Mevcut kilo korunur">
+              <span id="hedefKgAnlasilan" class="anlasilan-etiket"></span>
+            </div>
+            <button type="button" id="hedefOnerDugme" class="dugme dugme-ana arac-dugme">Öner</button>
+          </div>
+        </div>
+
+        <div class="arac-kart" data-arac-panel="butce">
+          <h2 class="arac-baslik">Bütçeye Göre (&ldquo;X TL&rsquo;lik ver&rdquo;)</h2>
+          <div class="arac-form-satir">
+            <div class="alan-grup">
+              <label for="butceGirdi">Bütçe (TL)</label>
+              <input type="text" id="butceGirdi" inputmode="decimal" placeholder="Ör: 1000">
+            </div>
+            <button type="button" id="butceUygulaDugme" class="dugme dugme-ikincil arac-dugme">Bütçeye Uyarla</button>
+          </div>
+        </div>
+
+        <div class="arac-kart" data-arac-panel="kilo">
+          <h2 class="arac-baslik">Toplam Kiloyu Değiştir</h2>
+          <div class="arac-form-satir">
+            <div class="alan-grup">
+              <label for="yeniToplamKgGirdi">Yeni toplam (g veya kg)</label>
+              <input type="text" id="yeniToplamKgGirdi" inputmode="decimal" placeholder="Ör: 2,5">
+              <span id="yeniToplamKgAnlasilan" class="anlasilan-etiket"></span>
+            </div>
+            <button type="button" id="kiloDegistirDugme" class="dugme dugme-ikincil arac-dugme">Kiloyu Uyarla</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SEKME 2: ÜRÜN LİSTESİ -->
+    <section id="sekme-urunler" class="sekme-icerik gizli">
+      <div class="bolum-ust">
+        <div>
+          <h2>Ürün Listesi ve Kg Fiyatları</h2>
+          <p class="aciklama-metni">Fiyat kutusunda <strong>Enter</strong> tuşuna basınca bir alttaki ürünün fiyatına geçer. 30 günden eski fiyatlar işaretlenir.</p>
+        </div>
+        <div class="arama-kutu">
+          <label for="urunListeArama" class="ekran-okuyucu">Ürünlerde ara</label>
+          <input type="text" id="urunListeArama" placeholder="Ürün listesinde ara...">
+        </div>
+      </div>
+
+      <div class="yeni-urun-kutu">
+        <h3>Yeni Ürün Ekle</h3>
+        <div class="yeni-urun-form">
+          <div class="alan-grup">
+            <label for="yeniUrunAd">Ürün adı</label>
+            <input type="text" id="yeniUrunAd" placeholder="Ör: Siirt fıstığı">
+          </div>
+          <div class="alan-grup">
+            <label for="yeniUrunFiyat">Satış fiyatı (TL/kg)</label>
+            <input type="text" id="yeniUrunFiyat" inputmode="decimal" placeholder="Boş bırakılabilir">
+          </div>
+          <div class="alan-grup patron-urun-alani gizli" id="yeniUrunMaliyetGrup">
+            <label for="yeniUrunMaliyet">Maliyet (TL/kg)</label>
+            <input type="text" id="yeniUrunMaliyet" inputmode="decimal" placeholder="İsteğe bağlı">
+          </div>
+          <button type="button" id="yeniUrunEkleDugme" class="dugme dugme-ana arac-dugme">+ Ürün Ekle</button>
+        </div>
+      </div>
+
+      <div class="urun-tablo-sarici">
+        <table class="urun-tablo">
+          <thead>
+            <tr>
+              <th>Kokteylde Göster</th>
+              <th>Ürün Adı</th>
+              <th>Satış Fiyatı (TL/kg)</th>
+              <th id="urunTabloMaliyetBaslik" class="gizli">Maliyet (TL/kg)</th>
+              <th>Son Güncelleme</th>
+              <th>İşlem</th>
+            </tr>
+          </thead>
+          <tbody id="urunTabloGovde"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEKME 3: KAYITLI KOKTEYLLER -->
+    <section id="sekme-kayitlilar" class="sekme-icerik gizli">
+      <div class="bolum-ust">
+        <div>
+          <h2>Kayıtlı Kokteyller</h2>
+          <p class="aciklama-metni">Kayıtlı bir karışımı açtığınızda fiyatlar her zaman ürün listesindeki <strong>güncel fiyatlardan</strong> hesaplanır.</p>
+        </div>
+      </div>
+      <div id="kayitliListe" class="kayitli-liste"></div>
+    </section>
+
+    <!-- SEKME 4: AYARLAR VE YEDEK -->
+    <section id="sekme-ayarlar" class="sekme-icerik gizli">
+      <div class="ayarlar-izgara">
+        <div class="ayar-kart">
+          <h2>Dükkân ve Hesap Ayarları</h2>
+          <div class="ayar-satir">
+            <label for="ayarDukkanAdi">Dükkân adı (fişte ve başlıkta görünür)</label>
+            <input type="text" id="ayarDukkanAdi" placeholder="Ör: dükkânın adı">
+          </div>
+          <div class="ayar-satir">
+            <label for="ayarTartiAdimi">Tartı yuvarlama adımı</label>
+            <select id="ayarTartiAdimi">
+              <option value="1">1 g</option>
+              <option value="5">5 g</option>
+              <option value="10" selected>10 g (Varsayılan)</option>
+              <option value="50">50 g</option>
+            </select>
+          </div>
+          <div class="ayar-satir">
+            <label for="ayarTutarYuvarlama">Ödenecek tutar yuvarlama</label>
+            <select id="ayarTutarYuvarlama">
+              <option value="0" selected>Yok (Varsayılan)</option>
+              <option value="1">1 TL</option>
+              <option value="5">5 TL</option>
+              <option value="10">10 TL</option>
+            </select>
+          </div>
+          <div class="ayar-satir">
+            <label for="ayarYuvarlamaYonu">Tutar yuvarlama yönü</label>
+            <select id="ayarYuvarlamaYonu">
+              <option value="yakin" selected>En yakına</option>
+              <option value="asagi">Aşağı (müşteri lehine)</option>
+              <option value="yukari">Yukarı</option>
+            </select>
+          </div>
+          <div class="ayar-satir gizli" id="ayarMinKarSatir">
+            <label for="ayarEnDusukKar">En düşük kâr yüzdesi (%)</label>
+            <input type="text" id="ayarEnDusukKar" inputmode="decimal" placeholder="Boş (uyarı kapalı)">
+          </div>
+          <button type="button" id="ayarKaydetDugme" class="dugme dugme-ana">Ayarları Kaydet</button>
+        </div>
+
+        <div class="ayar-kart">
+          <h2>Yedekleme ve Cihazlar Arası Taşıma</h2>
+          <p class="aciklama-metni">Bilgisayardaki ürün listesini, fiyatları ve kayıtlı kokteylleri telefona taşımak için yedeği indirip diğer cihazda yükleyin.</p>
+
+          <div class="yedek-dugmeler">
+            <button type="button" id="yedekIndirDugme" class="dugme dugme-ana">Yedek İndir (.json)</button>
+
+            <label for="yedekDosyaGirdi" class="dugme dugme-ikincil dosya-etiket-dugme">
+              Yedekten Yükle (.json seç)
+            </label>
+            <input type="file" id="yedekDosyaGirdi" accept=".json,application/json" class="gizli">
+          </div>
+
+          <div id="yedekOnayKutu" class="onay-onizleme-kutu gizli" role="region" aria-label="Yedek yükleme onayı">
+            <h3>Yedek Özeti</h3>
+            <p id="yedekOzetMetin"></p>
+            <div class="oneri-dugmeler">
+              <button type="button" id="yedekYukleOnayDugme" class="dugme dugme-onay">Onayla ve Yükle</button>
+              <button type="button" id="yedekYukleIptalDugme" class="dugme dugme-ikincil">Vazgeç</button>
+            </div>
+          </div>
+
+          <hr class="ayirici">
+          <h3>Verileri Sıfırla</h3>
+          <p class="aciklama-metni">Tüm ürünleri, fiyatları ve kayıtlı kokteylleri silip ilk kurulum durumuna döndürür.</p>
+          <button type="button" id="verileriSifirlaDugme" class="dugme dugme-tehlike-acik">Tüm Verileri Sil / Sıfırla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALTTA SABİT BÜYÜK ÖZET KUTUSU -->
+    <footer id="altOzetCubugu" class="alt-ozet-cubugu" aria-label="Kokteyl özeti">
+      <div class="ozet-izgara">
+        <div class="ozet-hucre">
+          <span class="ozet-etiket">Toplam Kilo</span>
+          <strong id="ozetToplamKg" class="ozet-deger">0 g</strong>
+        </div>
+        <div class="ozet-hucre">
+          <span class="ozet-etiket">Kokteyl Kg Fiyatı</span>
+          <strong id="ozetKgFiyati" class="ozet-deger">0,00 TL</strong>
+        </div>
+        <div class="ozet-hucre">
+          <span class="ozet-etiket">Toplam Tutar</span>
+          <strong id="ozetToplamTutar" class="ozet-deger">0,00 TL</strong>
+        </div>
+        <div class="ozet-hucre ozet-odenecek-hucre" id="ozetOdenecekHucre">
+          <span class="ozet-etiket" id="ozetOdenecekEtiket">Ödenecek</span>
+          <strong id="ozetOdenecekTutar" class="ozet-deger vurgu-deger">0,00 TL</strong>
+        </div>
+      </div>
+
+      <!-- PATRON GÖRÜNÜMÜ SATIRI (Kapalıyken kesinlikle gizli ve boş) -->
+      <div id="patronOzetCubugu" class="patron-ozet-satir gizli">
+        <div id="patronOzetIcerik" class="patron-ozet-icerik"></div>
+        <div id="patronKarUyari" class="patron-kar-uyari gizli"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- SAYFA İÇİ MODAL (Onay, Kaydet, Yeniden Adlandır, Kopya Metin, Fiş Önizleme) -->
+  <div id="modalArkaplan" class="modal-arkaplan gizli ekranda-goster" role="dialog" aria-modal="true" aria-labelledby="modalBaslik">
+    <div class="modal-kutu">
+      <h2 id="modalBaslik" class="modal-baslik">İşlem</h2>
+      <div id="modalGovde" class="modal-govde"></div>
+      <div id="modalDugmeler" class="modal-dugmeler"></div>
+    </div>
+  </div>
+
+  <!-- 80mm TERMAL FİŞ YAZDIRMA ALANI (Yalnızca @media print altında çıkar, maliyet/kâr asla içermez) -->
+  <div id="yazdirmaFisi" class="yazdirma-fisi" aria-hidden="true"></div>
+
+  <script src="hesap.js"></script>
+  <script src="uygulama.js"></script>
+</body>
+</html>

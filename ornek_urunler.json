@@ -1,0 +1,21 @@
+{
+  "_not": "Ürün adları örnektir. Fiyatlar bilerek boş: dükkânın güncel kg fiyatları elle girilecek.",
+  "surum": 1,
+  "urunler": [
+    { "ad": "Fındık içi (çiğ)", "fiyat": null, "maliyet": null },
+    { "ad": "Fındık içi (kavrulmuş)", "fiyat": null, "maliyet": null },
+    { "ad": "Badem içi", "fiyat": null, "maliyet": null },
+    { "ad": "Ceviz içi", "fiyat": null, "maliyet": null },
+    { "ad": "Kaju", "fiyat": null, "maliyet": null },
+    { "ad": "Antep fıstığı", "fiyat": null, "maliyet": null },
+    { "ad": "Yer fıstığı", "fiyat": null, "maliyet": null },
+    { "ad": "Leblebi (sarı)", "fiyat": null, "maliyet": null },
+    { "ad": "Leblebi (beyaz)", "fiyat": null, "maliyet": null },
+    { "ad": "Kabak çekirdeği", "fiyat": null, "maliyet": null },
+    { "ad": "Ay çekirdeği", "fiyat": null, "maliyet": null },
+    { "ad": "Kuru üzüm", "fiyat": null, "maliyet": null },
+    { "ad": "Kuru kayısı", "fiyat": null, "maliyet": null },
+    { "ad": "Kuru dut", "fiyat": null, "maliyet": null },
+    { "ad": "Kızılcık kurusu", "fiyat": null, "maliyet": null }
+  ]
+}
