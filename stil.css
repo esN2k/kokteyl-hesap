@@ -1544,3 +1544,9 @@ body.kolay-mod { padding-bottom: 0 !important; }
   .defter-sekme { font-size: 14px; min-height: 44px; padding: 2px; }
   .defter-alt input.stok-yeni-ad { width: 160px; }
 }
+
+/* Ürün kutusu açılır listesi */
+.urun-acilir { display: none; position: absolute; z-index: 1000; max-height: 280px; overflow-y: auto; background: #fff; border: 2px solid #1b5e20; border-radius: 0 0 8px 8px; box-shadow: 0 6px 18px rgba(0,0,0,.25); -webkit-overflow-scrolling: touch; }
+.urun-acilir-oge { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 6px 10px; border: 0; border-bottom: 1px solid #E5E7EB; background: #fff; font-size: 17px; text-align: left; color: #111827; cursor: pointer; }
+.urun-acilir-oge:active, .urun-acilir-oge:hover { background: #F0FDF4; }
+.urun-acilir-fiyat { font-weight: 800; color: #1b5e20; white-space: nowrap; }
