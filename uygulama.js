@@ -470,7 +470,7 @@
    * - Maliyet ve kâr hiçbir koşulda bu metne girmez.
    */
   function fisMetniOlustur(bilgi) {
-    var dukkanAdi = (bilgi && bilgi.dukkanAdi) ? bilgi.dukkanAdi : 'Kokteyl Hesabı';
+    var dukkanAdi = (bilgi && bilgi.dukkanAdi) ? bilgi.dukkanAdi : 'Kokteyl Maliyet Programı';
     var tarihMetin = (bilgi && bilgi.tarihMetin) ? bilgi.tarihMetin : '';
     var satirlar = (bilgi && Array.isArray(bilgi.satirlar)) ? bilgi.satirlar : [];
     var yuvarlamaAdim = (bilgi && bilgi.tutarYuvarlama) ? Number(bilgi.tutarYuvarlama) : 0;
@@ -2322,7 +2322,7 @@
 
     var baslik = document.createElement('div');
     baslik.className = 'fis-dukkan';
-    baslik.textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Hesabı';
+    baslik.textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Maliyet Programı';
 
     var tarihDiv = document.createElement('div');
     tarihDiv.className = 'fis-tarih';
@@ -2496,7 +2496,7 @@
   // =========================================================================
 
   function ayarFormunuDoldur() {
-    document.getElementById('dukkanBaslik').textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Hesaplayıcı';
+    document.getElementById('dukkanBaslik').textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Maliyet Programı';
     var altBaslikEl = document.querySelector('.alt-baslik');
     if (altBaslikEl) altBaslikEl.style.display = durum.ayarlar.dukkanAdi ? '' : 'none';
     document.getElementById('ayarDukkanAdi').value = durum.ayarlar.dukkanAdi || '';

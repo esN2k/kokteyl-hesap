@@ -1,4 +1,4 @@
-# Kokteyl Hesaplayıcı — Kullanım Kılavuzu
+# Kokteyl Maliyet Programı — Kullanım Kılavuzu
 
 Bu program internete bağlanmadan karışık kuruyemiş kokteylinin kilosunu, tutarını ve kg fiyatını anında hesaplar.
 
