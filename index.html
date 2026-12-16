@@ -34,30 +34,54 @@
     <div id="bildirimCubugu" class="bildirim-cubugu gizli" role="status" aria-live="polite"></div>
 
     <!-- KOLAY MOD: DEFTER GÖRÜNÜMÜ -->
-    <section id="defter" class="defter" aria-label="Kokteyl defteri">
-      <table class="defter-tablo">
-        <thead>
-          <tr><th class="d-urun">Ürün</th><th class="d-fiyat">Kg fiyatı</th><th class="d-miktar">Miktar (gr)</th><th class="d-tutar">Tutar</th></tr>
-        </thead>
-        <tbody id="defterGovde"></tbody>
-        <tfoot>
-          <tr><td>Toplam kilo</td><td colspan="3" id="defterToplamKg" class="d-toplam">0 g</td></tr>
-          <tr><td>Toplam tutar</td><td colspan="3" id="defterToplamTutar" class="d-toplam">0,00 TL</td></tr>
-          <tr class="d-kgfiyat-satir"><td>1 kg fiyatı</td><td colspan="3" id="defterKgFiyati" class="d-toplam">0,00 TL</td></tr>
-        </tfoot>
-      </table>
-      <datalist id="defterUrunListesi"></datalist>
-      <div class="defter-alt">
-        <label for="defterHedef">Hedef kg fiyatı</label>
-        <input type="text" id="defterHedef" inputmode="decimal" placeholder="500">
-        <button type="button" id="defterOnerDugme" class="dugme dugme-ana">Öner</button>
-        <button type="button" id="defterTemizleDugme" class="dugme dugme-tehlike-acik">Temizle</button>
+    <section id="defter" class="defter defter-satis" aria-label="Kokteyl defteri">
+      <div class="defter-sekmeler" role="tablist">
+        <button type="button" class="defter-sekme" data-dsekme="alis">Alış Hesabı</button>
+        <button type="button" class="defter-sekme aktif" data-dsekme="satis">Satış Hesabı</button>
+        <button type="button" class="defter-sekme" data-dsekme="stok">Stok Bilgileri</button>
       </div>
-      <div id="defterOneri" class="defter-oneri gizli">
-        <p id="defterOneriMesaj"></p>
-        <div class="defter-oneri-dugmeler">
-          <button type="button" id="defterOneriUygula" class="dugme dugme-onay">Uygula</button>
-          <button type="button" id="defterOneriVazgec" class="dugme dugme-ikincil">Vazgeç</button>
+
+      <div id="defterHesapAlani">
+        <table class="defter-tablo">
+          <thead>
+            <tr>
+              <th class="d-urun">Ürün</th><th class="d-miktar">Miktar (kg)</th>
+              <th class="d-fiyat d-alis">Alış fiyatı</th><th class="d-tutar d-alis">Tutar</th>
+              <th class="d-fiyat d-satis">Satış fiyatı</th><th class="d-tutar d-satis">Tutar</th>
+            </tr>
+          </thead>
+          <tbody id="defterGovde"></tbody>
+          <tfoot>
+            <tr><td colspan="2">Toplam kilo</td><td colspan="2" class="d-toplam d-alis" id="defterToplamKgA">0 g</td><td colspan="2" class="d-toplam d-satis" id="defterToplamKgS">0 g</td></tr>
+            <tr><td colspan="2">Toplam tutar</td><td colspan="2" class="d-toplam d-alis" id="defterAlisTutar">0,00 TL</td><td colspan="2" class="d-toplam d-satis" id="defterSatisTutar">0,00 TL</td></tr>
+            <tr class="d-kgfiyat-satir"><td colspan="2">1 kg fiyatı</td><td colspan="2" class="d-toplam d-alis" id="defterAlisKg">0,00 TL</td><td colspan="2" class="d-toplam d-satis" id="defterSatisKg">0,00 TL</td></tr>
+          </tfoot>
+        </table>
+        <datalist id="defterUrunListesi"></datalist>
+        <div class="defter-alt">
+          <label for="defterHedef" id="defterHedefEtiket">1 kg satış fiyatı ne olsun?</label>
+          <input type="text" id="defterHedef" inputmode="decimal" placeholder="600">
+          <button type="button" id="defterOnerDugme" class="dugme dugme-ana">Öner</button>
+          <button type="button" id="defterTemizleDugme" class="dugme dugme-tehlike-acik">Temizle</button>
+        </div>
+        <div id="defterOneri" class="defter-oneri gizli">
+          <p id="defterOneriMesaj"></p>
+          <div class="defter-oneri-dugmeler">
+            <button type="button" id="defterOneriUygula" class="dugme dugme-onay">Uygula</button>
+            <button type="button" id="defterOneriVazgec" class="dugme dugme-ikincil">Vazgeç</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="defterStokAlani" class="gizli">
+        <p class="stok-aciklama">Buraya yazdığın kilo fiyatları hesap satırlarına kendiliğinden gelir. Boş bırakırsan satırda elle yazarsın.</p>
+        <table class="defter-tablo stok-tablo">
+          <thead><tr><th class="s-urun">Ürün</th><th class="s-fiyat">Alış kg fiyatı</th><th class="s-fiyat">Satış kg fiyatı</th><th class="s-sil"></th></tr></thead>
+          <tbody id="stokGovde"></tbody>
+        </table>
+        <div class="defter-alt">
+          <input type="text" id="stokYeniAd" placeholder="Yeni ürün adı" class="stok-yeni-ad">
+          <button type="button" id="stokEkleDugme" class="dugme dugme-ana">Ekle</button>
         </div>
       </div>
     </section>

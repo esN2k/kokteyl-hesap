@@ -1502,3 +1502,45 @@ body.kolay-mod { padding-bottom: 0 !important; }
   .defter-alt input { width: 80px; }
   .defter-alt .dugme { padding-left: 12px; padding-right: 12px; }
 }
+
+/* ===================== DEFTER v3: ALIŞ / SATIŞ / STOK ===================== */
+.kolay-mod .defter { max-width: 1100px; }
+.defter-sekmeler { display: flex; gap: 4px; margin-bottom: 8px; }
+.defter-sekme { flex: 1; min-height: 48px; font-size: 17px; font-weight: 800; border: 2px solid #374151; background: #F3F4F6; color: #111827; border-radius: 8px 8px 0 0; cursor: pointer; padding: 4px 6px; }
+.defter-sekme.aktif { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+.defter-sekme[data-dsekme="alis"].aktif { background: #92400E; border-color: #92400E; }
+.defter-tablo th.d-urun { width: 28%; }
+.defter-tablo th.d-miktar { width: 14%; }
+.defter-tablo th.d-fiyat { width: 14%; }
+.defter-tablo th.d-tutar { width: 15%; text-align: right; }
+.defter-tablo th.d-alis { background: #FDE68A; }
+.defter-tablo th.d-satis { background: #BBF7D0; }
+.defter-tablo td.d-tutar-hucre { text-align: right; padding: 4px 6px; font-size: 17px; font-weight: 700; }
+.defter-tablo tfoot .d-toplam.d-alis { color: #FCD34D; }
+.defter-tablo tfoot .d-kgfiyat-satir .d-toplam.d-alis { color: #FCD34D; }
+.stok-aciklama { margin: 4px 0 8px; font-size: 15px; color: #374151; }
+.stok-tablo th.s-urun { width: 46%; }
+.stok-tablo th.s-fiyat { width: 23%; text-align: right; }
+.stok-tablo th.s-sil { width: 8%; }
+.stok-tablo th:nth-child(2) { background: #FDE68A; }
+.stok-tablo th:nth-child(3) { background: #BBF7D0; }
+.stok-sil { width: 100%; min-height: 46px; border: 0; background: transparent; color: #B91C1C; font-size: 26px; font-weight: 800; cursor: pointer; }
+.defter-alt input.stok-yeni-ad { width: 220px; }
+#defterHesapAlani.gizli, #defterStokAlani.gizli { display: none; }
+/* Dar ekranda yalnız seçili hesap görünür */
+@media (max-width: 759px) {
+  .defter-satis .d-alis { display: none; }
+  .defter-alis .d-satis { display: none; }
+  .defter-tablo th.d-urun { width: 37%; }
+  .defter-tablo th.d-miktar { width: 20%; }
+  .defter-tablo th.d-fiyat { width: 20%; }
+  .defter-tablo th.d-tutar { width: 23%; }
+  .stok-tablo th.s-urun { width: 40%; }
+  .stok-tablo th.s-fiyat { width: 25%; }
+  .stok-tablo th.s-sil { width: 10%; }
+  .defter-tablo td.d-tutar-hucre { font-size: 15px; padding: 3px 4px; }
+}
+@media (max-width: 480px) {
+  .defter-sekme { font-size: 14px; min-height: 44px; padding: 2px; }
+  .defter-alt input.stok-yeni-ad { width: 160px; }
+}

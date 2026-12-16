@@ -3,7 +3,13 @@
 Bu program internete bağlanmadan karışık kuruyemiş kokteylinin kilosunu, tutarını ve kg fiyatını anında hesaplar.
 
 ## Kolay mod ve Ayrıntılı mod
-Program Kolay modda açılır. Ekranda defter gibi 7 sabit satır var: Ürün | Kg fiyatı | Miktar (gr) | Tutar. Ürün kutusuna dokununca kayıtlı ürünler listelenir, istenirse yeni ad yazılır. Yazılan ürün ve fiyatı kaydedilir, bir dahaki sefere fiyat kendiliğinden gelir. Satırlar dolunca altına yenisi açılır. Altta toplam kilo, toplam tutar ve 1 kg fiyatı görünür. Hedef kg fiyatı yazıp Öner'e basınca önerilen gramlar yeşil kutuda çıkar, Uygula ile yazılır. Sağ üstteki **Ayrıntılı** düğmesi kilit, bütçe, kayıtlı kokteyller, fiş ve ayarları açar. Seçilen mod hatırlanır.
+Program Kolay modda açılır. Üstte üç başlık var: Alış Hesabı, Satış Hesabı, Stok Bilgileri.
+
+Satırlar: Ürün | Miktar (kg) | Fiyat | Tutar. Miktar kilo ile yazılır (0,5 = 500 g); 500 yazılırsa 500 g sayılır, kutunun altında küçük yazıyla gösterilir. Alış Hesabı alış kilo fiyatlarıyla maliyeti, Satış Hesabı satış kilo fiyatlarıyla satışı hesaplar. Satırlar ikisinde de aynıdır. Telefonda hangi başlığa basılırsa o görünür, geniş ekranda ikisi yan yana durur. Altta toplam kilo, toplam tutar ve 1 kg fiyatı var. Tartı, fiş ve fiyat yuvarlaması yok.
+
+Stok Bilgileri: kayıtlı ürünler listelenir, her ürünün alış ve satış kilo fiyatı yan yana yazılır. Burada fiyatı olan ürün satıra seçilince fiyatı kendiliğinden gelir. Fiyatı burada yoksa satırda elle yazılır ve kaydedilmez. Yeni ürün adı altta Ekle ile ya da satıra yazılarak eklenir.
+
+"1 kg fiyatı ne olsun?" kutusuna örneğin 600 yazıp Öner'e basınca toplam kilo aynı kalacak şekilde önerilen kilolar yeşil kutuda çıkar, Uygula ile yazılır. Gram hassasiyetinde çalışır, sonuç kuruş farkıyla tutabilir. Sağ üstteki **Ayrıntılı** düğmesi eski ayrıntılı ekranı açar. Seçilen mod hatırlanır.
 
 ## 1. Bilgisayarda ve Telefonda Açma
 - **Bilgisayarda:** `dagitim` klasöründeki **`kokteyl.html`** dosyasını masaüstüne kopyalayın. Çift tıkladığınızda tarayıcıda (Chrome veya Firefox) hemen açılır.
