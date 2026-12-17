@@ -470,7 +470,7 @@
    * - Maliyet ve kâr hiçbir koşulda bu metne girmez.
    */
   function fisMetniOlustur(bilgi) {
-    var dukkanAdi = (bilgi && bilgi.dukkanAdi) ? bilgi.dukkanAdi : 'Kokteyl Maliyet Programı';
+    var dukkanAdi = (bilgi && bilgi.dukkanAdi) ? bilgi.dukkanAdi : 'Kokteyl Hesaplama';
     var tarihMetin = (bilgi && bilgi.tarihMetin) ? bilgi.tarihMetin : '';
     var satirlar = (bilgi && Array.isArray(bilgi.satirlar)) ? bilgi.satirlar : [];
     var yuvarlamaAdim = (bilgi && bilgi.tutarYuvarlama) ? Number(bilgi.tutarYuvarlama) : 0;
@@ -2322,7 +2322,7 @@
 
     var baslik = document.createElement('div');
     baslik.className = 'fis-dukkan';
-    baslik.textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Maliyet Programı';
+    baslik.textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Hesaplama';
 
     var tarihDiv = document.createElement('div');
     tarihDiv.className = 'fis-tarih';
@@ -2496,7 +2496,7 @@
   // =========================================================================
 
   function ayarFormunuDoldur() {
-    document.getElementById('dukkanBaslik').textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Maliyet Programı';
+    document.getElementById('dukkanBaslik').textContent = durum.ayarlar.dukkanAdi || 'Kokteyl Hesaplama';
     var altBaslikEl = document.querySelector('.alt-baslik');
     if (altBaslikEl) altBaslikEl.style.display = durum.ayarlar.dukkanAdi ? '' : 'none';
     document.getElementById('ayarDukkanAdi').value = durum.ayarlar.dukkanAdi || '';
@@ -2857,6 +2857,19 @@
     return y.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 3 });
   }
 
+  // Defter miktarı: birimsiz sayı kilo (25 = 25 kg); gram için "500 g" yazılır
+  function defterMiktarOku(metin) {
+    var ham = String(metin == null ? '' : metin).trim();
+    if (ham !== '' && /^\d+([.,]\d+)?$/.test(ham)) {
+      var k = H.sayiOku(ham.replace('.', ','));
+      if (isFinite(k) && k >= 0) {
+        k = Math.round(k * 1000000) / 1000000;
+        return { gecerli: true, bos: false, kg: k, anlasilan: '= ' + H.kgYaz(k) };
+      }
+    }
+    return miktarOku(metin);
+  }
+
   function defterBosSatir() { return { ad: '', miktarMetin: '', alisMetin: '', satisMetin: '' }; }
 
   function defterOku() {
@@ -2923,6 +2936,7 @@
   var urunAcilir = null;
   var urunAcilirGirdi = null;
   var urunAcilirKapatZamani = null;
+  var urunAcilirSec = null;
 
   function urunAcilirKapat() {
     if (urunAcilir) urunAcilir.style.display = 'none';
@@ -2936,9 +2950,17 @@
       urunAcilir.id = 'urunAcilir';
       urunAcilir.className = 'urun-acilir';
       document.body.appendChild(urunAcilir);
-      window.addEventListener('resize', urunAcilirKapat);
+      window.addEventListener('resize', function () {
+        // Klavye açılınca pencere küçülür: listeyi kapatma, yeniden konumla
+        if (urunAcilirGirdi && document.activeElement === urunAcilirGirdi && urunAcilirSec) {
+          urunAcilirGoster(urunAcilirGirdi, urunAcilirSec);
+        } else {
+          urunAcilirKapat();
+        }
+      });
     }
     urunAcilirGirdi = girdi;
+    urunAcilirSec = sec;
     var aranan = trKucuk(girdi.value.trim());
     var alan = defterSekme === 'alis' ? 'maliyet' : 'fiyat';
     var liste = durum.urunler.filter(function (u) {
@@ -2996,7 +3018,7 @@
     var kg = 0, alis = 0, satis = 0, alisEksik = false, satisEksik = false;
     for (var i = 0; i < defterSatirlar.length; i++) {
       var s = defterSatirlar[i];
-      var m = miktarOku(s.miktarMetin);
+      var m = defterMiktarOku(s.miktarMetin);
       var k = m.gecerli ? m.kg : 0;
       if (!(k > 0)) continue;
       kg += k;
@@ -3017,6 +3039,8 @@
     defterOneriKglar = null;
     var kutu = document.getElementById('defterOneri');
     if (kutu) kutu.classList.add('gizli');
+    var bolum = document.getElementById('defter');
+    if (bolum) bolum.classList.remove('oneri-acik');
     var ipuclari = document.querySelectorAll('.d-oneri-ipucu');
     for (var i = 0; i < ipuclari.length; i++) { ipuclari[i].textContent = ''; }
   }
@@ -3063,7 +3087,7 @@
         var tdSatisTutar = document.createElement('td'); tdSatisTutar.className = 'd-tutar-hucre d-satis';
 
         function satirGuncelle() {
-          var m = miktarOku(s.miktarMetin);
+          var m = defterMiktarOku(s.miktarMetin);
           var k = m.gecerli ? m.kg : 0;
           ipucu.textContent = (k > 0 && k < 1) ? m.anlasilan.replace('= ', '') : '';
           miktarGirdi.classList.toggle('hatali-girdi', !(m.bos || m.gecerli));
@@ -3112,8 +3136,6 @@
             u.kullanimSayisi = (u.kullanimSayisi || 0) + 1;
             urunleriSakla();
             stokFiyatlariniCek(true);
-          } else {
-            defterYeniUrunuKaydet(s.ad);
           }
           defterSakla();
           satirGuncelle();
@@ -3265,7 +3287,7 @@
     var alan = defterSekme === 'alis' ? 'alisMetin' : 'satisMetin';
     var idxler = [], satirlar = [];
     for (var i = 0; i < defterSatirlar.length; i++) {
-      var m = miktarOku(defterSatirlar[i].miktarMetin);
+      var m = defterMiktarOku(defterSatirlar[i].miktarMetin);
       if (m.gecerli && m.kg > 0) {
         idxler.push(i);
         var f = pozitifSayi(defterSatirlar[i][alan]);
@@ -3285,6 +3307,7 @@
     mesaj.textContent = sonuc.tamam ? ('Önerilen miktarlar yeşil kutularda (toplam kilo aynı). ' + sonuc.mesaj) : sonuc.mesaj;
     if (!sonuc.tamam) { uygula.classList.add('gizli'); return; }
     uygula.classList.remove('gizli');
+    document.getElementById('defter').classList.add('oneri-acik');
     defterOneriKglar = {};
     var ipuclari = document.querySelectorAll('#defterGovde .d-oneri-ipucu');
     for (var j = 0; j < idxler.length; j++) {

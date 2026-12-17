@@ -1550,3 +1550,15 @@ body.kolay-mod { padding-bottom: 0 !important; }
 .urun-acilir-oge { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 6px 10px; border: 0; border-bottom: 1px solid #E5E7EB; background: #fff; font-size: 17px; text-align: left; color: #111827; cursor: pointer; }
 .urun-acilir-oge:active, .urun-acilir-oge:hover { background: #F0FDF4; }
 .urun-acilir-fiyat { font-weight: 800; color: #1b5e20; white-space: nowrap; }
+
+/* v1.3: her ekranda yalnız seçili hesap görünür */
+.defter-satis .d-alis { display: none; }
+.defter-alis .d-satis { display: none; }
+.defter-tablo th.d-urun { width: 37%; }
+.defter-tablo th.d-miktar { width: 20%; }
+.defter-tablo th.d-fiyat { width: 20%; }
+.defter-tablo th.d-tutar { width: 23%; }
+.kolay-mod .defter { max-width: 760px; }
+.oneri-acik .d-ipucu { display: none; }
+.defter-imza { margin-left: auto; font-size: 18px; font-weight: 800; color: #1E3A8A; font-style: italic; white-space: nowrap; }
+@media (max-width: 480px) { .defter-imza { font-size: 16px; } }

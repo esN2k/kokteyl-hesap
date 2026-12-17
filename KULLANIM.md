@@ -1,13 +1,13 @@
-# Kokteyl Maliyet Programı — Kullanım Kılavuzu
+# Kokteyl Hesaplama — Kullanım Kılavuzu
 
 Bu program internete bağlanmadan karışık kuruyemiş kokteylinin kilosunu, tutarını ve kg fiyatını anında hesaplar.
 
 ## Kolay mod ve Ayrıntılı mod
-Program Kolay modda açılır. Üstte üç başlık var: Alış Hesabı, Satış Hesabı, Stok Bilgileri.
+Program Kolay modda açılır. Üstte üç başlık var: Satış, Alış, Stok Listesi.
 
-Satırlar: Ürün | Miktar (kg) | Fiyat | Tutar. Miktar kilo ile yazılır (0,5 = 500 g); 500 yazılırsa 500 g sayılır, kutunun altında küçük yazıyla gösterilir. Alış Hesabı alış kilo fiyatlarıyla maliyeti, Satış Hesabı satış kilo fiyatlarıyla satışı hesaplar. Satırlar ikisinde de aynıdır. Telefonda hangi başlığa basılırsa o görünür, geniş ekranda ikisi yan yana durur. Altta toplam kilo, toplam tutar ve 1 kg fiyatı var. Tartı, fiş ve fiyat yuvarlaması yok.
+Satırlar: Ürün | Miktar (kg) | Fiyat | Tutar. Miktar kilo ile yazılır: 25 = 25 kg, 0,5 = 500 g. Gram yazmak için "500 g" yazılır. Alış alış kilo fiyatlarıyla maliyeti, Satış satış kilo fiyatlarıyla satışı hesaplar. Satırlar ikisinde de aynıdır. Hangi başlığa basılırsa yalnız o hesap görünür. Altta toplam kilo, toplam tutar ve 1 kg fiyatı var. Tartı, fiş ve fiyat yuvarlaması yok.
 
-Stok Bilgileri: kayıtlı ürünler listelenir, her ürünün alış ve satış kilo fiyatı yan yana yazılır. Burada fiyatı olan ürün satıra seçilince fiyatı kendiliğinden gelir. Fiyatı burada yoksa satırda elle yazılır ve kaydedilmez. Yeni ürün adı altta Ekle ile ya da satıra yazılarak eklenir.
+Stok Listesi: kayıtlı ürünler listelenir, her ürünün alış ve satış kilo fiyatı yan yana yazılır. Burada fiyatı olan ürün satıra seçilince fiyatı kendiliğinden gelir. Fiyatı burada yoksa satırda elle yazılır ve kaydedilmez. Yeni ürün yalnız burada, altta Ekle ile eklenir; satıra yazılan ad listeye girmez.
 
 "1 kg fiyatı ne olsun?" kutusuna örneğin 600 yazıp Öner'e basınca toplam kilo aynı kalacak şekilde önerilen kilolar yeşil kutuda çıkar, Uygula ile yazılır. Gram hassasiyetinde çalışır, sonuç kuruş farkıyla tutabilir. Sağ üstteki **Ayrıntılı** düğmesi eski ayrıntılı ekranı açar. Seçilen mod hatırlanır.
 

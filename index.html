@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kokteyl Maliyet Programı</title>
+  <title>Kokteyl Hesaplama</title>
   <link rel="stylesheet" href="stil.css">
 </head>
 <body>
@@ -14,8 +14,8 @@
   <div class="uygulama-kapsayici ekranda-goster">
     <header class="ust-cubuk">
       <div class="baslik-grubu">
-        <h1 id="dukkanBaslik" class="dukkan-baslik">Kokteyl Maliyet Programı</h1>
-        <span class="alt-baslik">Kokteyl Maliyet Programı</span>
+        <h1 id="dukkanBaslik" class="dukkan-baslik">Kokteyl Hesaplama</h1>
+        <span class="alt-baslik">Kokteyl Hesaplama</span>
       </div>
 
       <nav class="sekme-cubugu" aria-label="Ana bölümler">
@@ -36,9 +36,9 @@
     <!-- KOLAY MOD: DEFTER GÖRÜNÜMÜ -->
     <section id="defter" class="defter defter-satis" aria-label="Kokteyl defteri">
       <div class="defter-sekmeler" role="tablist">
-        <button type="button" class="defter-sekme" data-dsekme="alis">Alış Hesabı</button>
-        <button type="button" class="defter-sekme aktif" data-dsekme="satis">Satış Hesabı</button>
-        <button type="button" class="defter-sekme" data-dsekme="stok">Stok Bilgileri</button>
+        <button type="button" class="defter-sekme aktif" data-dsekme="satis">Satış</button>
+        <button type="button" class="defter-sekme" data-dsekme="alis">Alış</button>
+        <button type="button" class="defter-sekme" data-dsekme="stok">Stok Listesi</button>
       </div>
 
       <div id="defterHesapAlani">
@@ -63,6 +63,7 @@
           <input type="text" id="defterHedef" inputmode="decimal" placeholder="600">
           <button type="button" id="defterOnerDugme" class="dugme dugme-ana">Öner</button>
           <button type="button" id="defterTemizleDugme" class="dugme dugme-tehlike-acik">Temizle</button>
+          <span class="defter-imza">Doğukan Balaman</span>
         </div>
         <div id="defterOneri" class="defter-oneri gizli">
           <p id="defterOneriMesaj"></p>
